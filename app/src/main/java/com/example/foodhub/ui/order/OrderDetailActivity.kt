@@ -328,7 +328,16 @@ class OrderDetailActivity : AppCompatActivity() {
             .setTitle("Xác nhận hủy đơn")
             .setMessage("Bạn có chắc chắn muốn hủy đơn hàng này không?")
             .setPositiveButton("Hủy đơn") { _, _ ->
-                val ok = OrderManager.cancel(orderId)
+                val db = DatabaseHelper.getInstance(this)
+                val ok = OrderManager.cancel(orderId) || run {
+                    val ord = db.getOrderById(orderId)
+                    if (ord != null && ord.canCancel()) {
+                        db.cancelOrder(orderId)
+                        OrderManager.updateOrderStatus(orderId, OrderStatus.CANCELLED, -1)
+                        true
+                    } else false
+                }
+                db.cancelOrder(orderId)
                 if (ok) {
                     Toast.makeText(this, "Đã hủy đơn hàng", Toast.LENGTH_SHORT).show()
                     bind()

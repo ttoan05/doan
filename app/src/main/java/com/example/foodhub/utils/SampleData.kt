@@ -17,34 +17,117 @@ import java.io.File
 
 object SampleData {
 
-    private val _categories = mutableListOf("Tất cả", "Cơm", "Phở", "Bánh mì", "Gà rán", "Mì", "Đồ uống")
+    private val _categories = mutableListOf("Tất cả", "Cơm", "Phở", "Bánh mì", "Gà rán", "Mì", "Đồ uống", "Bún đậu", "Ăn vặt")
     val CATEGORIES: List<String>
         get() = _categories
 
     val DEFAULT_FOODS = listOf(
-        Food(1, "Phở bò đặc biệt",    "Quán Phở Tuyệt",   4.8, 120, "30.000đ", "Phở",      "🍜", Color.parseColor("#E63946"), Color.parseColor("#C1121F"), R.drawable.img_pho_bo,
-            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Phở bò đặc biệt", "Phở")),
-            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Phở bò đặc biệt", "Phở"))
+        // 1. Quán Phở Tuyệt (4 món)
+        Food(1, "Phở Đặc Biệt Thập Cẩm", "Quán Phở Tuyệt", 4.9, 150, "65.000đ", "Phở", "🍜", Color.parseColor("#E63946"), Color.parseColor("#C1121F"), R.drawable.img_pho_dacthiet,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Phở Đặc Biệt Thập Cẩm", "Phở")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Phở Đặc Biệt Thập Cẩm", "Phở"))
         ),
-        Food(2, "Gà rán giòn cay",    "KFC Việt Nam",     4.9, 230, "45.000đ", "Gà rán",   "🍗", Color.parseColor("#F4A261"), Color.parseColor("#E76F51"), R.drawable.img_ga_ran,
-            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Gà rán giòn cay", "Gà rán")),
-            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Gà rán giòn cay", "Gà rán"))
+        Food(2, "Phở Tái Lăn", "Quán Phở Tuyệt", 4.8, 120, "55.000đ", "Phở", "🍜", Color.parseColor("#E63946"), Color.parseColor("#C1121F"), R.drawable.img_pho_tailan,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Phở Tái Lăn", "Phở")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Phở Tái Lăn", "Phở"))
         ),
-        Food(3, "Bánh mì thập cẩm",  "Bánh mì Sài Gòn",  4.7, 189, "25.000đ", "Bánh mì",  "🥖", Color.parseColor("#F4A261"), Color.parseColor("#F9C74F"), R.drawable.img_banh_mi,
-            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Bánh mì thập cẩm", "Bánh mì")),
-            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Bánh mì thập cẩm", "Bánh mì"))
+        Food(3, "Phở Gà Ta Xé Phay", "Quán Phở Tuyệt", 4.7, 95, "50.000đ", "Phở", "🍜", Color.parseColor("#E63946"), Color.parseColor("#C1121F"), R.drawable.img_pho_gaxephay,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Phở Gà Ta Xé Phay", "Phở")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Phở Gà Ta Xé Phay", "Phở"))
         ),
-        Food(4, "Cơm tấm sườn nướng","Cơm tấm Quỳnh",    4.6, 112, "35.000đ", "Cơm",      "🍱", Color.parseColor("#E63946"), Color.parseColor("#C1121F"), R.drawable.img_com_tam,
-            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Cơm tấm sườn nướng", "Cơm")),
-            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Cơm tấm sườn nướng", "Cơm"))
+        Food(4, "Quẩy Giòn & Trứng Chần (Combo thêm)", "Quán Phở Tuyệt", 4.6, 80, "15.000đ", "Phở", "🥚", Color.parseColor("#F4A261"), Color.parseColor("#E76F51"), R.drawable.img_pho_quaytrung,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Quẩy Giòn & Trứng Chần", "Phở")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Quẩy Giòn & Trứng Chần", "Phở"))
         ),
-        Food(5, "Mì Quảng tôm thịt", "Mì Quảng Huế",     4.8,  98, "40.000đ", "Mì",       "🍝", Color.parseColor("#F4A261"), Color.parseColor("#E9C46A"), R.drawable.img_mi_quang,
-            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Mì Quảng tôm thịt", "Mì")),
-            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Mì Quảng tôm thịt", "Mì"))
+
+        // 2. KFC Việt Nam (4 món)
+        Food(5, "Combo Gà Rán (2 Miếng)", "KFC Việt Nam", 4.9, 230, "79.000đ", "Gà rán", "🍗", Color.parseColor("#E76F51"), Color.parseColor("#C1440E"), R.drawable.img_kfc_combogaran,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Combo Gà Rán", "Gà rán")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Combo Gà Rán", "Gà rán"))
         ),
-        Food(6, "Nước chanh đá",     "Quán nước mía",     4.5,  45, "10.000đ", "Đồ uống",  "🥤", Color.parseColor("#457B9D"), Color.parseColor("#1D3557"), R.drawable.img_nuoc_chanh,
-            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Nước chanh đá", "Đồ uống")),
-            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Nước chanh đá", "Đồ uống"))
+        Food(6, "Burger Zinger", "KFC Việt Nam", 4.8, 140, "55.000đ", "Gà rán", "🍔", Color.parseColor("#E76F51"), Color.parseColor("#C1440E"), R.drawable.img_kfc_burgerzinger,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Burger Zinger", "Gà rán")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Burger Zinger", "Gà rán"))
+        ),
+        Food(7, "Gà Viên Popcorn (Cỡ Vừa)", "KFC Việt Nam", 4.7, 110, "42.000đ", "Gà rán", "🍗", Color.parseColor("#E76F51"), Color.parseColor("#C1440E"), R.drawable.img_kfc_popcorn,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Gà Viên Popcorn", "Gà rán")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Gà Viên Popcorn", "Gà rán"))
+        ),
+        Food(8, "Bánh Trứng Egg Tart (Hộp 4 cái)", "KFC Việt Nam", 4.9, 180, "58.000đ", "Gà rán", "🥧", Color.parseColor("#F9C74F"), Color.parseColor("#F4A261"), R.drawable.img_kfc_eggtart,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Bánh Trứng Egg Tart", "Gà rán")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Bánh Trứng Egg Tart", "Gà rán"))
+        ),
+
+        // 3. Bánh mì Sài Gòn (4 món)
+        Food(9, "Bánh Mì Thập Cẩm Đặc Biệt", "Bánh mì Sài Gòn", 4.8, 210, "30.000đ", "Bánh mì", "🥖", Color.parseColor("#F4A261"), Color.parseColor("#F9C74F"), R.drawable.img_banhmi_thapcam,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Bánh Mì Thập Cẩm", "Bánh mì")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Bánh Mì Thập Cẩm", "Bánh mì"))
+        ),
+        Food(10, "Bánh Mì Heo Quay Da Giòn", "Bánh mì Sài Gòn", 4.9, 195, "32.000đ", "Bánh mì", "🥖", Color.parseColor("#F4A261"), Color.parseColor("#F9C74F"), R.drawable.img_banhmi_heoquay,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Bánh Mì Heo Quay", "Bánh mì")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Bánh Mì Heo Quay", "Bánh mì"))
+        ),
+        Food(11, "Bánh Mì Chảo Ốp La Xíu Mại", "Bánh mì Sài Gòn", 4.7, 130, "45.000đ", "Bánh mì", "🍳", Color.parseColor("#F4A261"), Color.parseColor("#F9C74F"), R.drawable.img_banhmi_chao,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Bánh Mì Chảo", "Bánh mì")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Bánh Mì Chảo", "Bánh mì"))
+        ),
+        Food(12, "Cà Phê Sữa Đá Sài Gòn", "Bánh mì Sài Gòn", 4.8, 160, "20.000đ", "Đồ uống", "☕", Color.parseColor("#457B9D"), Color.parseColor("#1D3557"), R.drawable.img_banhmi_caphesua,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Cà Phê Sữa Đá", "Đồ uống")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Cà Phê Sữa Đá", "Đồ uống"))
+        ),
+
+        // 4. Bún Đậu Mắm Tôm A Chảnh (4 món)
+        Food(13, "Bún Đậu Tá Lả (Phần Đặc Biệt)", "Bún Đậu Mắm Tôm A Chảnh", 4.9, 250, "65.000đ", "Bún đậu", "🍱", Color.parseColor("#43AA8B"), Color.parseColor("#277DA1"), R.drawable.img_bundau_tala,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Bún Đậu Tá Lả", "Bún đậu")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Bún Đậu Tá Lả", "Bún đậu"))
+        ),
+        Food(14, "Bún Đậu Thịt Luộc Chả Cốm", "Bún Đậu Mắm Tôm A Chảnh", 4.8, 170, "45.000đ", "Bún đậu", "🍱", Color.parseColor("#43AA8B"), Color.parseColor("#277DA1"), R.drawable.img_bundau_thitluoc,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Bún Đậu Thịt Luộc", "Bún đậu")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Bún Đậu Thịt Luộc", "Bún đậu"))
+        ),
+        Food(15, "Nem Chua Rán Hà Nội", "Bún Đậu Mắm Tôm A Chảnh", 4.7, 140, "35.000đ", "Ăn vặt", "🥢", Color.parseColor("#43AA8B"), Color.parseColor("#277DA1"), R.drawable.img_bundau_nemchua,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Nem Chua Rán", "Ăn vặt")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Nem Chua Rán", "Ăn vặt"))
+        ),
+        Food(16, "Trà Tắc Khổng Lồ", "Bún Đậu Mắm Tôm A Chảnh", 4.8, 190, "15.000đ", "Đồ uống", "🍹", Color.parseColor("#457B9D"), Color.parseColor("#1D3557"), R.drawable.img_bundau_tratac,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Trà Tắc", "Đồ uống")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Trà Tắc", "Đồ uống"))
+        ),
+
+        // 5. Tiệm Trà Sữa & Ăn Vặt (4 món)
+        Food(17, "Bánh Tráng Trộn Thập Cẩm", "Tiệm Trà Sữa & Ăn Vặt", 4.8, 220, "25.000đ", "Ăn vặt", "🥢", Color.parseColor("#F4A261"), Color.parseColor("#E76F51"), R.drawable.img_anvat_banhtrangtron,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Bánh Tráng Trộn", "Ăn vặt")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Bánh Tráng Trộn", "Ăn vặt"))
+        ),
+        Food(18, "Mẹt Cá Viên Chiên Nước Mắm", "Tiệm Trà Sữa & Ăn Vặt", 4.9, 185, "45.000đ", "Ăn vặt", "🍢", Color.parseColor("#F4A261"), Color.parseColor("#E76F51"), R.drawable.img_anvat_metcavien,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Cá Viên Chiên", "Ăn vặt")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Cá Viên Chiên", "Ăn vặt"))
+        ),
+        Food(19, "Trà Sữa Trân Châu Đường Đen", "Tiệm Trà Sữa & Ăn Vặt", 4.8, 160, "35.000đ", "Đồ uống", "🧋", Color.parseColor("#457B9D"), Color.parseColor("#1D3557"), R.drawable.img_anvat_trasuadentran,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Trà Sữa Trân Châu Đường Đen", "Đồ uống")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Trà Sữa Trân Châu Đường Đen", "Đồ uống"))
+        ),
+        Food(20, "Khoai Tây Lắc Phô Mai", "Tiệm Trà Sữa & Ăn Vặt", 4.7, 130, "30.000đ", "Ăn vặt", "🍟", Color.parseColor("#F9C74F"), Color.parseColor("#F4A261"), R.drawable.img_anvat_khoaitaylac,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Khoai Tây Lắc Phô Mai", "Ăn vặt")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Khoai Tây Lắc Phô Mai", "Ăn vặt"))
+        ),
+
+        // 6. Trà Sữa KOI Thé (4 món)
+        Food(21, "Trà Sữa Trân Châu Hoàng Kim (Golden Bubble Milk Tea)", "Trà Sữa KOI Thé", 4.9, 310, "55.000đ", "Đồ uống", "🧋", Color.parseColor("#277DA1"), Color.parseColor("#1D3557"), R.drawable.img_koi_tranchauhoangkim,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Trà Sữa Trân Châu Hoàng Kim", "Đồ uống")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Trà Sữa Trân Châu Hoàng Kim", "Đồ uống"))
+        ),
+        Food(22, "Trà Xanh Sữa (Green Milk Tea)", "Trà Sữa KOI Thé", 4.8, 175, "48.000đ", "Đồ uống", "🍵", Color.parseColor("#43AA8B"), Color.parseColor("#277DA1"), R.drawable.img_koi_traxanhsua,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Trà Xanh Sữa", "Đồ uống")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Trà Xanh Sữa", "Đồ uống"))
+        ),
+        Food(23, "Hồng Trà Macchiato (Black Tea Macchiato)", "Trà Sữa KOI Thé", 4.9, 260, "52.000đ", "Đồ uống", "🥛", Color.parseColor("#277DA1"), Color.parseColor("#1D3557"), R.drawable.img_koi_hongtra_macchiato,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Hồng Trà Macchiato", "Đồ uống")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Hồng Trà Macchiato", "Đồ uống"))
+        ),
+        Food(24, "Trà Sữa Khoai Môn (Taro Milk Tea)", "Trà Sữa KOI Thé", 4.8, 190, "62.000đ", "Đồ uống", "🧋", Color.parseColor("#9D4EDD"), Color.parseColor("#5A189A"), R.drawable.img_koi_trasuakhoaimon,
+            sizesJson = FoodSizeHelper.sizesToJson(FoodSizeHelper.getDefaultSizes("Trà Sữa Khoai Môn", "Đồ uống")),
+            toppingsJson = FoodSizeHelper.toppingsToJson(FoodSizeHelper.getDefaultToppings("Trà Sữa Khoai Môn", "Đồ uống"))
         )
     )
 
@@ -53,9 +136,12 @@ object SampleData {
         get() = _foods
 
     val DEFAULT_RESTAURANTS = listOf(
-        Restaurant(1, "Quán Phở Tuyệt",  "Phở, Cơm, Mì • Quận 1",             4.8, "30-45 phút", "1.2 km", "Freeship đơn từ 50k", Color.parseColor("#F4A261"), Color.parseColor("#E76F51"), R.drawable.img_res_pho),
-        Restaurant(2, "KFC Việt Nam",    "Gà rán, Thức ăn nhanh • Quận 3",     4.9, "20-30 phút", "2.5 km", "Ưu đãi 20% combo",    Color.parseColor("#E76F51"), Color.parseColor("#C1440E"), R.drawable.img_res_kfc),
-        Restaurant(3, "Bánh mì Sài Gòn","Bánh mì, Nước giải khát • Quận 10",  4.7, "15-25 phút", "0.8 km", "Bán chạy nhất",       Color.parseColor("#F9C74F"), Color.parseColor("#F4A261"), R.drawable.img_res_banh_mi)
+        Restaurant(1, "Quán Phở Tuyệt", "Phở, Cơm, Mì • Quận 1", 4.8, "30-45 phút", "1.2 km", "Freeship đơn từ 50k", Color.parseColor("#F4A261"), Color.parseColor("#E76F51"), R.drawable.img_res_pho),
+        Restaurant(2, "KFC Việt Nam", "Gà rán, Thức ăn nhanh • Quận 3", 4.9, "20-30 phút", "2.5 km", "Ưu đãi 20% combo", Color.parseColor("#E76F51"), Color.parseColor("#C1440E"), R.drawable.img_res_kfc),
+        Restaurant(3, "Bánh mì Sài Gòn", "Bánh mì, Nước giải khát • Quận 10", 4.7, "15-25 phút", "0.8 km", "Bán chạy nhất", Color.parseColor("#F9C74F"), Color.parseColor("#F4A261"), R.drawable.img_res_banh_mi),
+        Restaurant(4, "Bún Đậu Mắm Tôm A Chảnh", "Bún đậu, Nem rán, Chả cốm • Quận 5", 4.9, "20-35 phút", "1.5 km", "Tặng nước ngọt", Color.parseColor("#43AA8B"), Color.parseColor("#277DA1"), R.drawable.img_res_bun_dau),
+        Restaurant(5, "Tiệm Trà Sữa & Ăn Vặt", "Đồ ăn vặt, Trà sữa • Quận 4", 4.8, "20-30 phút", "1.2 km", "Món mới cực ngon", Color.parseColor("#F4A261"), Color.parseColor("#E76F51"), R.drawable.img_nuoc_chanh),
+        Restaurant(6, "Trà Sữa KOI Thé", "Trà sữa, Macchiato • Quận 7", 4.9, "15-25 phút", "1.8 km", "Freeship 0Đ", Color.parseColor("#277DA1"), Color.parseColor("#1D3557"), R.drawable.img_res_koi_the)
     )
 
     private val _restaurants = mutableListOf<Restaurant>().apply { addAll(DEFAULT_RESTAURANTS) }
@@ -71,7 +157,33 @@ object SampleData {
         R.drawable.img_nuoc_chanh,
         R.drawable.img_res_pho,
         R.drawable.img_res_kfc,
-        R.drawable.img_res_banh_mi
+        R.drawable.img_res_banh_mi,
+        R.drawable.img_res_bun_dau,
+        R.drawable.img_res_koi_the,
+        R.drawable.img_bundau_tala,
+        R.drawable.img_bundau_thitluoc,
+        R.drawable.img_bundau_nemchua,
+        R.drawable.img_bundau_tratac,
+        R.drawable.img_anvat_banhtrangtron,
+        R.drawable.img_anvat_metcavien,
+        R.drawable.img_anvat_trasuadentran,
+        R.drawable.img_anvat_khoaitaylac,
+        R.drawable.img_pho_dacthiet,
+        R.drawable.img_pho_tailan,
+        R.drawable.img_pho_gaxephay,
+        R.drawable.img_pho_quaytrung,
+        R.drawable.img_kfc_combogaran,
+        R.drawable.img_kfc_burgerzinger,
+        R.drawable.img_kfc_popcorn,
+        R.drawable.img_kfc_eggtart,
+        R.drawable.img_banhmi_thapcam,
+        R.drawable.img_banhmi_heoquay,
+        R.drawable.img_banhmi_chao,
+        R.drawable.img_banhmi_caphesua,
+        R.drawable.img_koi_tranchauhoangkim,
+        R.drawable.img_koi_traxanhsua,
+        R.drawable.img_koi_hongtra_macchiato,
+        R.drawable.img_koi_trasuakhoaimon
     )
 
     fun isKnownFoodImage(resId: Int): Boolean {
@@ -82,38 +194,65 @@ object SampleData {
      * Tự động ánh xạ ảnh drawable chuẩn cho món ăn theo ID, tên món hoặc danh mục.
      */
     fun resolveFoodImage(id: Int, name: String, storedRes: Int = 0, category: String = ""): Int {
-        val def = DEFAULT_FOODS.find { it.id == id || it.name.trim().equals(name.trim(), ignoreCase = true) }
-        if (def != null && def.imageRes != 0) return def.imageRes
+        val defByName = DEFAULT_FOODS.find { it.name.trim().equals(name.trim(), ignoreCase = true) }
+        if (defByName != null && defByName.imageRes != 0) return defByName.imageRes
+
         val lower = name.lowercase()
-        val catLower = category.lowercase()
         return when {
-            lower.contains("phở") || catLower.contains("phở") -> R.drawable.img_pho_bo
-            lower.contains("gà") || catLower.contains("gà") -> R.drawable.img_ga_ran
-            lower.contains("bánh mì") || catLower.contains("bánh mì") -> R.drawable.img_banh_mi
-            lower.contains("cơm") || catLower.contains("cơm") -> R.drawable.img_com_tam
-            lower.contains("mì quảng") || lower.contains("mì") || catLower.contains("mì") -> R.drawable.img_mi_quang
-            lower.contains("chanh") || lower.contains("nước") || lower.contains("trà") || lower.contains("sữa") || lower.contains("mía") || catLower.contains("uống") -> R.drawable.img_nuoc_chanh
-            isKnownFoodImage(storedRes) -> storedRes
-            else -> R.drawable.img_com_tam
+            lower.contains("bún đậu tá lả") -> R.drawable.img_bundau_tala
+            lower.contains("chả cốm") -> R.drawable.img_bundau_thitluoc
+            lower.contains("nem chua rán") -> R.drawable.img_bundau_nemchua
+            lower.contains("trà tắc") -> R.drawable.img_bundau_tratac
+            lower.contains("bánh tráng trộn") -> R.drawable.img_anvat_banhtrangtron
+            lower.contains("cá viên") -> R.drawable.img_anvat_metcavien
+            lower.contains("đường đen") -> R.drawable.img_anvat_trasuadentran
+            lower.contains("khoai tây") -> R.drawable.img_anvat_khoaitaylac
+            lower.contains("tái lăn") -> R.drawable.img_pho_tailan
+            lower.contains("xé phay") -> R.drawable.img_pho_gaxephay
+            lower.contains("quẩy") || lower.contains("trứng chần") -> R.drawable.img_pho_quaytrung
+            lower.contains("phở") -> R.drawable.img_pho_dacthiet
+            lower.contains("combo gà") -> R.drawable.img_kfc_combogaran
+            lower.contains("burger") -> R.drawable.img_kfc_burgerzinger
+            lower.contains("popcorn") -> R.drawable.img_kfc_popcorn
+            lower.contains("egg tart") || lower.contains("bánh trứng") -> R.drawable.img_kfc_eggtart
+            lower.contains("heo quay") -> R.drawable.img_banhmi_heoquay
+            lower.contains("chảo") -> R.drawable.img_banhmi_chao
+            lower.contains("cà phê") -> R.drawable.img_banhmi_caphesua
+            lower.contains("bánh mì") -> R.drawable.img_banhmi_thapcam
+            lower.contains("hoàng kim") -> R.drawable.img_koi_tranchauhoangkim
+            lower.contains("trà xanh sữa") -> R.drawable.img_koi_traxanhsua
+            lower.contains("macchiato") -> R.drawable.img_koi_hongtra_macchiato
+            lower.contains("khoai môn") -> R.drawable.img_koi_trasuakhoaimon
+            else -> {
+                val defById = DEFAULT_FOODS.find { it.id == id }
+                if (defById != null && defById.imageRes != 0) return defById.imageRes
+                if (isKnownFoodImage(storedRes)) storedRes else R.drawable.img_pho_dacthiet
+            }
         }
     }
 
     /**
      * Tự động ánh xạ ảnh drawable chuẩn cho nhà hàng theo ID, tên quán hoặc mô tả.
+     * Luôn ưu tiên tên/từ khóa nhận diện nhà hàng chuẩn xác, chống nhầm lẫn do trùng ID cũ trong database.
      */
     fun resolveRestaurantImage(id: Int, name: String, storedRes: Int = 0, desc: String = ""): Int {
-        val def = DEFAULT_RESTAURANTS.find { it.id == id || it.name.trim().equals(name.trim(), ignoreCase = true) }
-        if (def != null && def.imageRes != 0) return def.imageRes
         val lower = "$name $desc".lowercase()
         return when {
-            lower.contains("phở") -> R.drawable.img_res_pho
+            lower.contains("koi") -> R.drawable.img_res_koi_the
+            lower.contains("bún đậu") || lower.contains("a chảnh") -> R.drawable.img_res_bun_dau
             lower.contains("kfc") || lower.contains("gà") -> R.drawable.img_res_kfc
             lower.contains("bánh mì") -> R.drawable.img_res_banh_mi
-            lower.contains("cơm") -> R.drawable.img_com_tam
-            lower.contains("mì quảng") || lower.contains("mì") -> R.drawable.img_mi_quang
-            lower.contains("mía") || lower.contains("chanh") || lower.contains("nước") || lower.contains("trà") || lower.contains("sữa") || lower.contains("cafe") || lower.contains("cà phê") || lower.contains("uống") || lower.contains("sinh tố") || lower.contains("giải khát") -> R.drawable.img_nuoc_chanh
-            isKnownFoodImage(storedRes) -> storedRes
-            else -> R.drawable.img_res_pho
+            lower.contains("phở") -> R.drawable.img_res_pho
+            lower.contains("ăn vặt") -> R.drawable.img_nuoc_chanh
+            else -> {
+                val defByName = DEFAULT_RESTAURANTS.find { it.name.trim().equals(name.trim(), ignoreCase = true) }
+                if (defByName != null && defByName.imageRes != 0) return defByName.imageRes
+
+                val defById = DEFAULT_RESTAURANTS.find { it.id == id }
+                if (defById != null && defById.imageRes != 0) return defById.imageRes
+
+                if (isKnownFoodImage(storedRes)) storedRes else R.drawable.img_res_pho
+            }
         }
     }
 
@@ -148,82 +287,100 @@ object SampleData {
                     inSampleSize *= 2
                 }
             }
-            options.inSampleSize = inSampleSize
-            options.inJustDecodeBounds = false
-            BitmapFactory.decodeFile(path, options)
-        } catch (_: Throwable) {
+            val decodeOptions = BitmapFactory.Options().apply {
+                this.inSampleSize = inSampleSize
+                inPreferredConfig = Bitmap.Config.RGB_565
+            }
+            BitmapFactory.decodeFile(path, decodeOptions)
+        } catch (e: Throwable) {
+            e.printStackTrace()
             null
         }
     }
 
-    /**
-     * Nạp ảnh cho Food vào ImageView.
-     */
-    fun loadFoodImage(imageView: ImageView, emojiView: TextView?, food: Food) {
-        val uri = if (!food.imageUri.isNullOrEmpty()) food.imageUri else resolveFoodImageUri(food.id, imageView.context)
-        if (!uri.isNullOrEmpty()) {
-            val file = File(uri)
+    fun loadFoodImage(
+        imageView: ImageView,
+        tvEmoji: TextView? = null,
+        food: Food
+    ) {
+        val uploadPath = food.imageUri
+        if (!uploadPath.isNullOrEmpty()) {
+            val file = File(uploadPath)
             if (file.exists()) {
-                val bitmap = decodeSampledBitmap(file.absolutePath, 300, 300)
-                if (bitmap != null) {
-                    imageView.setImageBitmap(bitmap)
-                    imageView.visibility = View.VISIBLE
-                    emojiView?.visibility = View.GONE
-                    return
-                }
+                try {
+                    val bitmap = decodeSampledBitmap(file.absolutePath, 300, 300)
+                    if (bitmap != null) {
+                        imageView.setImageBitmap(bitmap)
+                        imageView.visibility = View.VISIBLE
+                        tvEmoji?.visibility = View.GONE
+                        return
+                    }
+                } catch (_: Throwable) {}
             }
         }
         val res = resolveFoodImage(food.id, food.name, food.imageRes, food.category)
         if (res != 0) {
             imageView.setImageResource(res)
             imageView.visibility = View.VISIBLE
-            emojiView?.visibility = View.GONE
+            tvEmoji?.visibility = View.GONE
         } else {
             imageView.visibility = View.GONE
-            emojiView?.text = food.emoji
-            emojiView?.visibility = View.VISIBLE
+            tvEmoji?.text = food.emoji
+            tvEmoji?.visibility = View.VISIBLE
         }
     }
 
-    /**
-     * Nạp ảnh cho CartItem vào ImageView.
-     */
-    fun loadCartItemImage(imageView: ImageView, emojiView: TextView?, item: CartItem) {
-        val uri = if (!item.imageUri.isNullOrEmpty()) item.imageUri else resolveFoodImageUri(item.foodId, imageView.context)
-        if (!uri.isNullOrEmpty()) {
-            val file = File(uri)
+    fun loadCartItemImage(
+        imageView: ImageView,
+        tvEmoji: TextView? = null,
+        item: CartItem
+    ) {
+        val uploadPath = item.imageUri
+        if (!uploadPath.isNullOrEmpty()) {
+            val file = File(uploadPath)
             if (file.exists()) {
-                val bitmap = decodeSampledBitmap(file.absolutePath, 200, 200)
-                if (bitmap != null) {
-                    imageView.setImageBitmap(bitmap)
-                    imageView.visibility = View.VISIBLE
-                    emojiView?.visibility = View.GONE
-                    return
-                }
+                try {
+                    val bitmap = decodeSampledBitmap(file.absolutePath, 300, 300)
+                    if (bitmap != null) {
+                        imageView.setImageBitmap(bitmap)
+                        imageView.visibility = View.VISIBLE
+                        tvEmoji?.visibility = View.GONE
+                        return
+                    }
+                } catch (_: Throwable) {}
             }
         }
-        val res = resolveFoodImage(item.foodId, item.name, item.imageRes)
+        val res = resolveFoodImage(item.foodId, item.name, item.imageRes, "")
         if (res != 0) {
             imageView.setImageResource(res)
             imageView.visibility = View.VISIBLE
-            emojiView?.visibility = View.GONE
+            tvEmoji?.visibility = View.GONE
         } else {
-            imageView.setImageResource(R.drawable.img_com_tam)
-            imageView.visibility = View.VISIBLE
-            emojiView?.visibility = View.GONE
+            imageView.visibility = View.GONE
+            tvEmoji?.text = item.emoji
+            tvEmoji?.visibility = View.VISIBLE
         }
     }
 
-    /**
-     * Hiển thị ảnh cho Nhà hàng: Ưu tiên ảnh admin upload từ máy (imageUri), tiếp theo là imageRes, cuối cùng là màu gradient fallback.
-     */
-    fun loadRestaurantImage(imageView: ImageView, bannerContainer: View?, restaurant: Restaurant) {
-        val uri = restaurant.imageUri
-        if (!uri.isNullOrEmpty()) {
-            val file = File(uri)
+    fun loadRestaurantImage(
+        imageView: ImageView,
+        bannerContainer: View? = null,
+        restaurant: Restaurant
+    ) {
+        bindImageOrGradient(restaurant, imageView, bannerContainer)
+    }
+
+    fun bindImageOrGradient(
+        restaurant: Restaurant,
+        imageView: ImageView,
+        bannerContainer: View? = null
+    ) {
+        val uploadPath = restaurant.imageUri
+        if (!uploadPath.isNullOrEmpty()) {
+            val file = File(uploadPath)
             if (file.exists()) {
                 try {
-                    val bitmap = decodeSampledBitmap(file.absolutePath, 500, 300)
+                    val bitmap = decodeSampledBitmap(file.absolutePath, 600, 300)
                     if (bitmap != null) {
                         imageView.setImageBitmap(bitmap)
                         imageView.visibility = View.VISIBLE

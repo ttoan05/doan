@@ -178,7 +178,7 @@ class AdminOrderActivity : AppCompatActivity() {
             val tvPayment = itemView.findViewById<TextView>(R.id.tvPaymentMethod)
             val tvTotal = itemView.findViewById<TextView>(R.id.tvOrderTotal)
             val btnDetail = itemView.findViewById<View>(R.id.btnOrderDetail)
-            val btnUpdate = itemView.findViewById<View>(R.id.btnUpdateStatus)
+            val btnUpdate = itemView.findViewById<TextView>(R.id.btnUpdateStatus)
 
             // Header info
             val cleanOrderCode = if (order.code.startsWith("#")) order.code else "#${order.code}"
@@ -214,8 +214,24 @@ class AdminOrderActivity : AppCompatActivity() {
                 startActivity(intent)
             }
 
-            btnUpdate.setOnClickListener {
-                showUpdateStatusDialog(order)
+            if (order.status == OrderStatus.CANCELLED) {
+                btnUpdate.text = "Đã hủy (Khóa)"
+                btnUpdate.setBackgroundResource(R.drawable.bg_tab_chip_normal)
+                btnUpdate.setTextColor(Color.parseColor("#94A3B8"))
+                btnUpdate.setOnClickListener {
+                    Toast.makeText(
+                        this@AdminOrderActivity,
+                        "Đơn hàng này đã bị hủy, không thể thay đổi trạng thái!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            } else {
+                btnUpdate.text = "Cập nhật trạng thái"
+                btnUpdate.setBackgroundResource(R.drawable.bg_btn_red)
+                btnUpdate.setTextColor(Color.WHITE)
+                btnUpdate.setOnClickListener {
+                    showUpdateStatusDialog(order)
+                }
             }
 
             llOrderContainer.addView(itemView)
@@ -223,6 +239,19 @@ class AdminOrderActivity : AppCompatActivity() {
     }
 
     private fun showUpdateStatusDialog(order: Order) {
+        // Lấy thông tin đơn hàng mới nhất
+        val currentOrder = dbHelper.getOrderById(order.id) ?: OrderManager.findById(order.id) ?: order
+
+        if (currentOrder.status == OrderStatus.CANCELLED) {
+            Toast.makeText(
+                this,
+                "Đơn hàng này đã bị người dùng hủy, không thể thay đổi trạng thái!",
+                Toast.LENGTH_SHORT
+            ).show()
+            loadOrders()
+            return
+        }
+
         val dialogView = layoutInflater.inflate(R.layout.dialog_admin_order_status, null)
         val dialog = AlertDialog.Builder(this)
             .setView(dialogView)
@@ -237,9 +266,6 @@ class AdminOrderActivity : AppCompatActivity() {
         dialogView.findViewById<View>(R.id.btnDialogClose).setOnClickListener {
             dialog.dismiss()
         }
-
-        // Lấy thông tin đơn hàng mới nhất
-        val currentOrder = dbHelper.getOrderById(order.id) ?: OrderManager.findById(order.id) ?: order
 
         fun calculateStep(ord: Order): Int = when (ord.status) {
             OrderStatus.PROCESSING -> if (ord.processStep >= 2) 2 else 1
@@ -275,6 +301,18 @@ class AdminOrderActivity : AppCompatActivity() {
         refreshAllStyles(calculateStep(currentOrder))
 
         fun updateStatusAndDismiss(newStatus: OrderStatus, newStep: Int, message: String) {
+            val latest = dbHelper.getOrderById(order.id) ?: OrderManager.findById(order.id) ?: currentOrder
+            if (latest.status == OrderStatus.CANCELLED && newStatus != OrderStatus.CANCELLED) {
+                Toast.makeText(
+                    this@AdminOrderActivity,
+                    "Đơn hàng này đã bị khách hàng hủy, không thể chuyển trạng thái khác!",
+                    Toast.LENGTH_SHORT
+                ).show()
+                dialog.dismiss()
+                loadOrders()
+                return
+            }
+
             val targetStep = when (newStatus) {
                 OrderStatus.PROCESSING -> if (newStep >= 2) 2 else 1
                 OrderStatus.SHIPPING -> 3

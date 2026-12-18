@@ -60,5 +60,5 @@ data class Order(
     /** Đơn đã giao thành công mới được đánh giá. */
     fun canReview(): Boolean = status == OrderStatus.DELIVERED
 
-    fun canReorder(): Boolean = status == OrderStatus.DELIVERED
+    fun canReorder(): Boolean = status == OrderStatus.DELIVERED || status == OrderStatus.CANCELLED
 }

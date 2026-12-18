@@ -269,6 +269,7 @@ interface OrderDao : BaseDao {
 
     /**
      * Cập nhật trạng thái tiến trình đơn hàng trong SQLite.
+     * Không cho phép đổi sang trạng thái khác nếu đơn hàng đã bị hủy (CANCELLED).
      */
     fun updateOrderStatus(orderId: String, status: OrderStatus, step: Int) {
         val db = dbWritable
@@ -278,7 +279,12 @@ interface OrderDao : BaseDao {
             put("step", step)
         }
         val cleanId = orderId.removePrefix("#")
-        db.update(DatabaseHelper.TABLE_ORDERS, values, "id = ? OR order_id = ? OR id = ? OR order_id = ?", arrayOf(orderId, orderId, cleanId, cleanId))
+        val whereClause = if (status == OrderStatus.CANCELLED) {
+            "id = ? OR order_id = ? OR id = ? OR order_id = ?"
+        } else {
+            "(id = ? OR order_id = ? OR id = ? OR order_id = ?) AND ${DatabaseHelper.COL_ORDER_STATUS} != '${OrderStatus.CANCELLED.name}'"
+        }
+        db.update(DatabaseHelper.TABLE_ORDERS, values, whereClause, arrayOf(orderId, orderId, cleanId, cleanId))
     }
 
     fun cancelOrder(orderId: String) {

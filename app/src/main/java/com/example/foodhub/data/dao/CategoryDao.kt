@@ -28,7 +28,13 @@ interface CategoryDao : BaseDao {
             e.printStackTrace()
         }
         if (list.isEmpty()) {
-            list.addAll(listOf("Cơm", "Phở", "Bánh mì", "Gà rán", "Mì", "Đồ uống"))
+            list.addAll(listOf("Cơm", "Phở", "Bánh mì", "Gà rán", "Mì", "Đồ uống", "Bún đậu", "Ăn vặt"))
+        } else {
+            listOf("Bún đậu", "Ăn vặt").forEach { c ->
+                if (!list.any { it.equals(c, ignoreCase = true) }) {
+                    list.add(c)
+                }
+            }
         }
         return list
     }

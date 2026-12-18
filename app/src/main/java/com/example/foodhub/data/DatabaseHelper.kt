@@ -39,7 +39,7 @@ class DatabaseHelper private constructor(context: Context) :
 
     companion object {
         private const val DATABASE_NAME = "foodhub_app.db"
-        private const val DATABASE_VERSION = 19
+        private const val DATABASE_VERSION = 21
 
         // Bảng users
         const val TABLE_USERS = "users"
@@ -183,9 +183,28 @@ class DatabaseHelper private constructor(context: Context) :
         @Volatile
         private var instance: DatabaseHelper? = null
 
+        //kết nối database
         fun getInstance(context: Context): DatabaseHelper {
+            copyDatabaseFromAssets(context.applicationContext)
             return instance ?: synchronized(this) {
                 instance ?: DatabaseHelper(context).also { instance = it }
+            }
+        }
+
+        private fun copyDatabaseFromAssets(context: Context) {
+            try {
+                val dbPath = context.getDatabasePath(DATABASE_NAME)
+                // Nếu máy chưa có database thì mới copy từ assets qua
+                if (!dbPath.exists()) {
+                    dbPath.parentFile?.mkdirs()
+                    context.assets.open("databases/$DATABASE_NAME").use { input ->
+                        java.io.FileOutputStream(dbPath).use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }
@@ -204,7 +223,6 @@ class DatabaseHelper private constructor(context: Context) :
         // Tạo bảng voucher
         db.execSQL(createVouchersTable())
         db.execSQL(createVoucherUsageTable())
-
 
         // Tài khoản mẫu mặc định
         val defaultUser = ContentValues().apply {
@@ -255,7 +273,6 @@ class DatabaseHelper private constructor(context: Context) :
             db.execSQL(createVoucherUsageTable())
             seedInitialVouchers(db)
 
-
             // Thêm các cột nếu phiên bản cũ chưa có
             addColumnIfMissing(db, TABLE_USERS, COL_ROLE, "TEXT DEFAULT 'user'")
             addColumnIfMissing(db, TABLE_USERS, COL_AVATAR_URI, "TEXT DEFAULT ''")
@@ -278,8 +295,10 @@ class DatabaseHelper private constructor(context: Context) :
             ensureOrderItemsTable(db)
             ensureReviewsTable(db)
 
-            // Cập nhật lại resource ID chuẩn cho các món ăn và quán mặc định trong DB
+            // Đảm bảo và cập nhật đầy đủ các món ăn và nhà hàng mới vào SQLite
             try {
+                seedInitialRestaurants(db)
+                seedInitialFoods(db)
                 SampleData.DEFAULT_FOODS.forEach { f ->
                     val cv = ContentValues().apply {
                         put(COL_FOOD_IMAGE_RES, f.imageRes)
@@ -290,8 +309,9 @@ class DatabaseHelper private constructor(context: Context) :
                     val cv = ContentValues().apply {
                         put(COL_REST_IMAGE_RES, r.imageRes)
                     }
-                    db.update(TABLE_RESTAURANTS, cv, "$COL_REST_ID = ?", arrayOf(r.id.toString()))
+                    db.update(TABLE_RESTAURANTS, cv, "$COL_REST_NAME = ?", arrayOf(r.name.trim()))
                 }
+                syncRestaurantImages(db)
             } catch (_: Throwable) {}
 
             // Seed admin account nếu chưa có
@@ -323,6 +343,8 @@ class DatabaseHelper private constructor(context: Context) :
         try {
             ensureUsersTable(db)
             seedInitialVouchers(db)
+            seedInitialRestaurants(db)
+            syncRestaurantImages(db)
         } catch (_: Throwable) {}
     }
 
@@ -356,12 +378,12 @@ class DatabaseHelper private constructor(context: Context) :
     override fun createCartTable(): String = """
         CREATE TABLE IF NOT EXISTS $TABLE_CART (
             $COL_CART_ID INTEGER PRIMARY KEY AUTOINCREMENT,
-            $COL_CART_USER_ID INTEGER NOT NULL,
+            $COL_CART_USER_ID INTEGER NOT NULL DEFAULT 1,
             $COL_CART_FOOD_ID INTEGER NOT NULL,
             $COL_CART_NAME TEXT NOT NULL,
             $COL_CART_RESTAURANT TEXT NOT NULL,
-            $COL_CART_EMOJI TEXT DEFAULT '🍲',
-            $COL_CART_PRICE INTEGER NOT NULL,
+            $COL_CART_EMOJI TEXT NOT NULL,
+            $COL_CART_PRICE TEXT NOT NULL,
             $COL_CART_QUANTITY INTEGER NOT NULL,
             $COL_CART_IMAGE_RES INTEGER DEFAULT 0,
             $COL_CART_IMAGE_URI TEXT DEFAULT '',
@@ -372,7 +394,7 @@ class DatabaseHelper private constructor(context: Context) :
     fun createOrdersTable(): String = """
         CREATE TABLE IF NOT EXISTS $TABLE_ORDERS (
             $COL_ORDER_ID TEXT PRIMARY KEY,
-            $COL_ORDER_USER_ID INTEGER NOT NULL,
+            $COL_ORDER_USER_ID INTEGER NOT NULL DEFAULT 1,
             $COL_ORDER_RESTAURANT TEXT NOT NULL,
             $COL_ORDER_CREATED_AT INTEGER NOT NULL,
             $COL_ORDER_SHIPPING_FEE INTEGER NOT NULL,
@@ -381,7 +403,7 @@ class DatabaseHelper private constructor(context: Context) :
             $COL_ORDER_ADDRESS TEXT NOT NULL,
             $COL_ORDER_PAYMENT TEXT NOT NULL,
             $COL_ORDER_STATUS TEXT NOT NULL,
-            $COL_ORDER_STEP INTEGER DEFAULT 0,
+            $COL_ORDER_STEP INTEGER NOT NULL,
             $COL_ORDER_NOTE TEXT DEFAULT '',
             $COL_ORDER_VOUCHER TEXT DEFAULT '',
             $COL_ORDER_DISCOUNT INTEGER DEFAULT 0
@@ -395,7 +417,7 @@ class DatabaseHelper private constructor(context: Context) :
             $COL_OI_FOOD_ID INTEGER NOT NULL,
             $COL_OI_NAME TEXT NOT NULL,
             $COL_OI_RESTAURANT TEXT NOT NULL,
-            $COL_OI_EMOJI TEXT DEFAULT '🍲',
+            $COL_OI_EMOJI TEXT NOT NULL,
             $COL_OI_PRICE INTEGER NOT NULL,
             $COL_OI_QUANTITY INTEGER NOT NULL,
             $COL_OI_IMAGE_RES INTEGER DEFAULT 0,
@@ -407,13 +429,13 @@ class DatabaseHelper private constructor(context: Context) :
     override fun createNotifTable(): String = """
         CREATE TABLE IF NOT EXISTS $TABLE_NOTIFICATIONS (
             $COL_NOTIF_ID INTEGER PRIMARY KEY AUTOINCREMENT,
-            $COL_NOTIF_USER_ID INTEGER NOT NULL,
+            $COL_NOTIF_USER_ID INTEGER NOT NULL DEFAULT 1,
             $COL_NOTIF_TYPE TEXT NOT NULL,
             $COL_NOTIF_EMOJI TEXT NOT NULL,
             $COL_NOTIF_TITLE TEXT NOT NULL,
             $COL_NOTIF_MESSAGE TEXT NOT NULL,
-            $COL_NOTIF_TIME INTEGER NOT NULL,
-            $COL_NOTIF_IS_READ INTEGER DEFAULT 0,
+            $COL_NOTIF_TIME TEXT NOT NULL,
+            $COL_NOTIF_IS_READ INTEGER NOT NULL,
             $COL_NOTIF_ORDER_ID TEXT DEFAULT '',
             $COL_NOTIF_PROMO_CODE TEXT DEFAULT ''
         )
@@ -422,23 +444,23 @@ class DatabaseHelper private constructor(context: Context) :
     override fun createAddressesTable(): String = """
         CREATE TABLE IF NOT EXISTS $TABLE_ADDRESSES (
             $COL_ADDR_ID INTEGER PRIMARY KEY AUTOINCREMENT,
-            $COL_ADDR_USER_ID INTEGER NOT NULL,
+            $COL_ADDR_USER_ID INTEGER NOT NULL DEFAULT 1,
             $COL_ADDR_LABEL TEXT NOT NULL,
             $COL_ADDR_RECEIVER TEXT NOT NULL,
             $COL_ADDR_PHONE TEXT NOT NULL,
             $COL_ADDR_ADDRESS TEXT NOT NULL,
-            $COL_ADDR_IS_DEFAULT INTEGER DEFAULT 0
+            $COL_ADDR_IS_DEFAULT INTEGER NOT NULL DEFAULT 0
         )
     """.trimIndent()
 
     override fun createReviewsTable(): String = """
         CREATE TABLE IF NOT EXISTS $TABLE_REVIEWS (
             $COL_REVIEW_ID INTEGER PRIMARY KEY AUTOINCREMENT,
-            $COL_REVIEW_USER_ID INTEGER NOT NULL,
+            $COL_REVIEW_USER_ID INTEGER NOT NULL DEFAULT 1,
             $COL_REVIEW_ORDER_ID TEXT NOT NULL,
             $COL_REVIEW_RESTAURANT TEXT NOT NULL,
             $COL_REVIEW_STARS INTEGER NOT NULL,
-            $COL_REVIEW_COMMENT TEXT DEFAULT '',
+            $COL_REVIEW_COMMENT TEXT NOT NULL,
             $COL_REVIEW_IMAGE_URI TEXT DEFAULT '',
             $COL_REVIEW_CREATED_AT INTEGER NOT NULL
         )
@@ -454,16 +476,16 @@ class DatabaseHelper private constructor(context: Context) :
 
     fun createFoodsTable(): String = """
         CREATE TABLE IF NOT EXISTS $TABLE_FOODS (
-            $COL_FOOD_ID INTEGER PRIMARY KEY,
+            $COL_FOOD_ID INTEGER PRIMARY KEY AUTOINCREMENT,
             $COL_FOOD_NAME TEXT NOT NULL,
             $COL_FOOD_RESTAURANT TEXT NOT NULL,
-            $COL_FOOD_RATING REAL DEFAULT 5.0,
-            $COL_FOOD_REVIEWS INTEGER DEFAULT 0,
+            $COL_FOOD_RATING REAL NOT NULL,
+            $COL_FOOD_REVIEWS INTEGER NOT NULL,
             $COL_FOOD_PRICE TEXT NOT NULL,
             $COL_FOOD_CATEGORY TEXT NOT NULL,
-            $COL_FOOD_EMOJI TEXT DEFAULT '🍲',
-            $COL_FOOD_BG_START INTEGER DEFAULT 0,
-            $COL_FOOD_BG_END INTEGER DEFAULT 0,
+            $COL_FOOD_EMOJI TEXT NOT NULL,
+            $COL_FOOD_BG_START INTEGER NOT NULL,
+            $COL_FOOD_BG_END INTEGER NOT NULL,
             $COL_FOOD_IMAGE_RES INTEGER DEFAULT 0,
             $COL_FOOD_IMAGE_URI TEXT DEFAULT '',
             $COL_FOOD_SIZES TEXT DEFAULT '',
@@ -474,78 +496,49 @@ class DatabaseHelper private constructor(context: Context) :
 
     fun createRestaurantsTable(): String = """
         CREATE TABLE IF NOT EXISTS $TABLE_RESTAURANTS (
-            $COL_REST_ID INTEGER PRIMARY KEY,
+            $COL_REST_ID INTEGER PRIMARY KEY AUTOINCREMENT,
             $COL_REST_NAME TEXT NOT NULL,
-            $COL_REST_DESC TEXT DEFAULT '',
-            $COL_REST_RATING REAL DEFAULT 5.0,
-            $COL_REST_TIME TEXT DEFAULT '20-30 phút',
-            $COL_REST_DIST TEXT DEFAULT '1.5 km',
-            $COL_REST_BADGE TEXT DEFAULT '',
-            $COL_REST_BG_START INTEGER DEFAULT 0,
-            $COL_REST_BG_END INTEGER DEFAULT 0,
+            $COL_REST_DESC TEXT NOT NULL,
+            $COL_REST_RATING REAL NOT NULL,
+            $COL_REST_TIME TEXT NOT NULL,
+            $COL_REST_DIST TEXT NOT NULL,
+            $COL_REST_BADGE TEXT NOT NULL,
+            $COL_REST_BG_START INTEGER NOT NULL,
+            $COL_REST_BG_END INTEGER NOT NULL,
             $COL_REST_IMAGE_RES INTEGER DEFAULT 0,
             $COL_REST_IMAGE_URI TEXT DEFAULT ''
         )
     """.trimIndent()
 
     fun createVouchersTable(): String = """
-    CREATE TABLE IF NOT EXISTS $TABLE_VOUCHERS (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        code TEXT UNIQUE NOT NULL,
-        title TEXT NOT NULL,
-        description TEXT DEFAULT '',
-        type TEXT NOT NULL,
-        value INTEGER DEFAULT 0,
-        max_discount INTEGER DEFAULT 0,
-        min_order INTEGER DEFAULT 0,
-        emoji TEXT DEFAULT '🎟️',
-        quantity INTEGER DEFAULT 0,
-        remaining_quantity INTEGER DEFAULT 0,
-        start_at INTEGER DEFAULT 0,
-        end_at INTEGER DEFAULT 0,
-        is_active INTEGER DEFAULT 1
-    )
-""".trimIndent()
+        CREATE TABLE IF NOT EXISTS $TABLE_VOUCHERS (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            code TEXT UNIQUE NOT NULL,
+            title TEXT NOT NULL,
+            description TEXT NOT NULL,
+            type TEXT NOT NULL,
+            value INTEGER NOT NULL,
+            max_discount INTEGER NOT NULL,
+            min_order INTEGER NOT NULL,
+            emoji TEXT NOT NULL,
+            quantity INTEGER NOT NULL,
+            remaining_quantity INTEGER NOT NULL,
+            start_at INTEGER NOT NULL,
+            end_at INTEGER NOT NULL,
+            is_active INTEGER NOT NULL DEFAULT 1
+        )
+    """.trimIndent()
 
     fun createVoucherUsageTable(): String = """
-    CREATE TABLE IF NOT EXISTS $TABLE_VOUCHER_USAGE (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        voucher_id INTEGER NOT NULL,
-        user_id INTEGER NOT NULL,
-        used_at INTEGER NOT NULL,
-        UNIQUE(voucher_id, user_id)
-    )
-""".trimIndent()
-
-    fun seedInitialCategories(db: SQLiteDatabase) {
-        val countCursor = db.rawQuery("SELECT COUNT(*) FROM $TABLE_CATEGORIES", null)
-        val count = if (countCursor.moveToFirst()) countCursor.getInt(0) else 0
-        countCursor.close()
-        if (count == 0) {
-            listOf("Cơm", "Phở", "Bánh mì", "Gà rán", "Mì", "Đồ uống").forEach { cat ->
-                val cv = ContentValues().apply { put(COL_CAT_NAME, cat) }
-                db.insertWithOnConflict(TABLE_CATEGORIES, null, cv, SQLiteDatabase.CONFLICT_IGNORE)
-            }
-        }
-    }
-
-    override fun ensureFoodsTable(db: SQLiteDatabase) {
-        db.execSQL(createFoodsTable())
-        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_NAME, "TEXT DEFAULT ''")
-        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_RESTAURANT, "TEXT DEFAULT ''")
-        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_RATING, "REAL DEFAULT 5.0")
-        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_REVIEWS, "INTEGER DEFAULT 0")
-        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_PRICE, "TEXT DEFAULT '0đ'")
-        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_CATEGORY, "TEXT DEFAULT ''")
-        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_EMOJI, "TEXT DEFAULT '🍲'")
-        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_BG_START, "INTEGER DEFAULT 0")
-        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_BG_END, "INTEGER DEFAULT 0")
-        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_IMAGE_RES, "INTEGER DEFAULT 0")
-        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_IMAGE_URI, "TEXT DEFAULT ''")
-        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_SIZES, "TEXT DEFAULT ''")
-        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_TOPPINGS, "TEXT DEFAULT ''")
-        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_IS_AVAILABLE, "INTEGER DEFAULT 1")
-    }
+        CREATE TABLE IF NOT EXISTS $TABLE_VOUCHER_USAGE (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            voucher_id INTEGER NOT NULL,
+            used_at INTEGER NOT NULL,
+            order_id TEXT NOT NULL,
+            FOREIGN KEY(voucher_id) REFERENCES $TABLE_VOUCHERS(id)
+        )
+    """.trimIndent()
 
     override fun ensureRestaurantsTable(db: SQLiteDatabase) {
         db.execSQL(createRestaurantsTable())
@@ -564,6 +557,17 @@ class DatabaseHelper private constructor(context: Context) :
     override fun ensureCategoriesTable(db: SQLiteDatabase) {
         db.execSQL(createCategoriesTable())
         addColumnIfMissing(db, TABLE_CATEGORIES, COL_CAT_IMAGE_URI, "TEXT DEFAULT ''")
+    }
+
+    fun seedInitialCategories(db: SQLiteDatabase) {
+        ensureCategoriesTable(db)
+        listOf("Cơm", "Phở", "Bánh mì", "Gà rán", "Mì", "Đồ uống", "Bún đậu", "Ăn vặt").forEach { name ->
+            val cv = ContentValues().apply {
+                put(COL_CAT_NAME, name)
+                put(COL_CAT_IMAGE_URI, "")
+            }
+            db.insertWithOnConflict(TABLE_CATEGORIES, null, cv, SQLiteDatabase.CONFLICT_IGNORE)
+        }
     }
 
     override fun ensureOrdersTable(db: SQLiteDatabase) {
@@ -611,14 +615,22 @@ class DatabaseHelper private constructor(context: Context) :
         addColumnIfMissing(db, TABLE_REVIEWS, COL_REVIEW_IMAGE_URI, "TEXT DEFAULT ''")
     }
 
+    override fun ensureFoodsTable(db: SQLiteDatabase) {
+        db.execSQL(createFoodsTable())
+        addColumnIfMissing(db, TABLE_FOODS, COL_FOOD_IS_AVAILABLE, "INTEGER DEFAULT 1")
+    }
+
     override fun seedInitialFoods(db: SQLiteDatabase) {
         try {
             ensureFoodsTable(db)
-            val countCursor = db.rawQuery("SELECT COUNT(*) FROM $TABLE_FOODS", null)
-            val count = if (countCursor.moveToFirst()) countCursor.getInt(0) else 0
-            countCursor.close()
-            if (count == 0) {
-                SampleData.DEFAULT_FOODS.forEach { f ->
+            SampleData.DEFAULT_FOODS.forEach { f ->
+                val checkCursor = db.rawQuery(
+                    "SELECT $COL_FOOD_ID FROM $TABLE_FOODS WHERE $COL_FOOD_NAME = ? AND $COL_FOOD_RESTAURANT = ?",
+                    arrayOf(f.name.trim(), f.restaurant.trim())
+                )
+                val exists = checkCursor.moveToFirst()
+                checkCursor.close()
+                if (!exists) {
                     val cv = ContentValues().apply {
                         put(COL_FOOD_ID, f.id)
                         put(COL_FOOD_NAME, f.name)
@@ -636,7 +648,7 @@ class DatabaseHelper private constructor(context: Context) :
                         put(COL_FOOD_TOPPINGS, f.toppingsJson ?: "")
                         put(COL_FOOD_IS_AVAILABLE, if (f.isAvailable) 1 else 0)
                     }
-                    db.insertWithOnConflict(TABLE_FOODS, null, cv, SQLiteDatabase.CONFLICT_IGNORE)
+                    db.insertWithOnConflict(TABLE_FOODS, null, cv, SQLiteDatabase.CONFLICT_REPLACE)
                 }
             }
         } catch (e: Exception) {
@@ -647,13 +659,15 @@ class DatabaseHelper private constructor(context: Context) :
     override fun seedInitialRestaurants(db: SQLiteDatabase) {
         try {
             ensureRestaurantsTable(db)
-            val countCursor = db.rawQuery("SELECT COUNT(*) FROM $TABLE_RESTAURANTS", null)
-            val count = if (countCursor.moveToFirst()) countCursor.getInt(0) else 0
-            countCursor.close()
-            if (count == 0) {
-                SampleData.DEFAULT_RESTAURANTS.forEach { r ->
+            SampleData.DEFAULT_RESTAURANTS.forEach { r ->
+                val checkCursor = db.rawQuery(
+                    "SELECT $COL_REST_ID FROM $TABLE_RESTAURANTS WHERE $COL_REST_NAME = ?",
+                    arrayOf(r.name.trim())
+                )
+                val exists = checkCursor.moveToFirst()
+                checkCursor.close()
+                if (!exists) {
                     val cv = ContentValues().apply {
-                        put(COL_REST_ID, r.id)
                         put(COL_REST_NAME, r.name)
                         put(COL_REST_DESC, r.desc)
                         put(COL_REST_RATING, r.rating)
@@ -665,12 +679,31 @@ class DatabaseHelper private constructor(context: Context) :
                         put(COL_REST_IMAGE_RES, r.imageRes)
                         put(COL_REST_IMAGE_URI, "")
                     }
-                    db.insertWithOnConflict(TABLE_RESTAURANTS, null, cv, SQLiteDatabase.CONFLICT_IGNORE)
+                    db.insert(TABLE_RESTAURANTS, null, cv)
+                } else {
+                    val cv = ContentValues().apply {
+                        put(COL_REST_IMAGE_RES, r.imageRes)
+                        put(COL_REST_DESC, r.desc)
+                        put(COL_REST_BADGE, r.badge)
+                    }
+                    db.update(TABLE_RESTAURANTS, cv, "$COL_REST_NAME = ?", arrayOf(r.name.trim()))
                 }
             }
+            syncRestaurantImages(db)
         } catch (e: Exception) {
             e.printStackTrace()
         }
+    }
+
+    fun syncRestaurantImages(db: SQLiteDatabase) {
+        try {
+            db.execSQL("UPDATE $TABLE_RESTAURANTS SET $COL_REST_IMAGE_RES = ${com.example.foodhub.R.drawable.img_res_koi_the} WHERE $COL_REST_NAME LIKE '%KOI%'")
+            db.execSQL("UPDATE $TABLE_RESTAURANTS SET $COL_REST_IMAGE_RES = ${com.example.foodhub.R.drawable.img_res_bun_dau} WHERE $COL_REST_NAME LIKE '%A Chảnh%' OR $COL_REST_NAME LIKE '%Bún Đậu%'")
+            db.execSQL("UPDATE $TABLE_RESTAURANTS SET $COL_REST_IMAGE_RES = ${com.example.foodhub.R.drawable.img_nuoc_chanh} WHERE $COL_REST_NAME LIKE '%Ăn Vặt%'")
+            db.execSQL("UPDATE $TABLE_RESTAURANTS SET $COL_REST_IMAGE_RES = ${com.example.foodhub.R.drawable.img_res_pho} WHERE $COL_REST_NAME LIKE '%Phở%'")
+            db.execSQL("UPDATE $TABLE_RESTAURANTS SET $COL_REST_IMAGE_RES = ${com.example.foodhub.R.drawable.img_res_kfc} WHERE $COL_REST_NAME LIKE '%KFC%'")
+            db.execSQL("UPDATE $TABLE_RESTAURANTS SET $COL_REST_IMAGE_RES = ${com.example.foodhub.R.drawable.img_res_banh_mi} WHERE $COL_REST_NAME LIKE '%Bánh mì%'")
+        } catch (_: Throwable) {}
     }
 
     override fun addColumnIfMissing(

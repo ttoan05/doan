@@ -66,6 +66,10 @@ object OrderManager {
     fun updateOrderStatus(orderId: String, status: OrderStatus, step: Int) {
         val order = findById(orderId)
         if (order != null) {
+            // Không cho phép đổi trạng thái nếu đơn hàng đã bị hủy
+            if (order.status == OrderStatus.CANCELLED && status != OrderStatus.CANCELLED) {
+                return
+            }
             order.status = status
             order.processStep = step
             NotificationStore.onOrderProgress(order)
@@ -163,12 +167,18 @@ object OrderManager {
     }
 
     fun cancel(orderId: String): Boolean {
-        val order = findById(orderId) ?: return false
-        if (!order.canCancel()) return false
+        var order = findById(orderId)
+        val ctx = appContext
+        if (order == null && ctx != null) {
+            order = DatabaseHelper.getInstance(ctx).getOrderById(orderId)
+            if (order != null) {
+                orders.add(order)
+            }
+        }
+        if (order == null || !order.canCancel()) return false
         order.status = OrderStatus.CANCELLED
         order.processStep = -1
 
-        val ctx = appContext
         if (ctx != null) {
             DatabaseHelper.getInstance(ctx).cancelOrder(orderId)
         }
